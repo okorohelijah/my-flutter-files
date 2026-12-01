@@ -7,6 +7,12 @@ import 'package:flutter_localizations/flutter_localizations.dart'
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  final void Function(FlutterErrorDetails)? defaultOnError =
+      FlutterError.onError;
+  FlutterError.onError = (FlutterErrorDetails details) {
+    debugPrint('[CHECK] FlutterError: ${details.exceptionAsString()}');
+    defaultOnError?.call(details);
+  };
   runApp(const ChecklistApp());
 }
 
@@ -136,7 +142,6 @@ class _ChecklistHomePageState extends State<ChecklistHomePage>
   );
 
   final FocusNode _actionsFocusNode = FocusNode();
-  final FocusNode _nonFocusableNode = FocusNode(canRequestFocus: false);
   final ScrollController _scrollController = ScrollController();
   final GlobalKey<EditableTextState> _actionsEditableKey =
       GlobalKey<EditableTextState>();
@@ -178,7 +183,6 @@ class _ChecklistHomePageState extends State<ChecklistHomePage>
     _localeController.dispose();
     _passwordController.dispose();
     _actionsFocusNode.dispose();
-    _nonFocusableNode.dispose();
     _scrollController.dispose();
     super.dispose();
   }
@@ -567,14 +571,14 @@ class _ChecklistHomePageState extends State<ChecklistHomePage>
       _ChecklistCard(
         number: 12,
         title: 'Non-focusable field (canRequestFocus: false)',
-        steps: 'Long-press this field while no input connection is active.',
-        expected: 'Checks behavior when a field cannot take focus (known pre-existing framework assert if _currentConnection == null).',
+        steps: 'Tap Unfocus (or start fresh), then long-press this field while no input connection is active.',
+        expected: 'Known gap (debug builds): opt-in A17 throws TextInput._currentConnection != null and shows a red ErrorWidget overlay (blocking taps until restarted); opt-out shows Flutter\'s menu.',
         child: TextField(
           key: const Key('case_12_non_focusable'),
           controller: _nonFocusableController,
-          focusNode: _nonFocusableNode,
+          canRequestFocus: false,
           decoration: const InputDecoration(
-            labelText: 'FocusNode(canRequestFocus: false)',
+            labelText: 'TextField(canRequestFocus: false)',
             border: OutlineInputBorder(),
           ),
         ),
